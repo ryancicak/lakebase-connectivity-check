@@ -1,0 +1,3 @@
+databricks-sdk>=0.81.0
+psycopg[binary]>=3.0
+pytest>=8,<10

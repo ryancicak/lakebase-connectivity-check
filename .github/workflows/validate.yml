@@ -1,0 +1,31 @@
+name: Validate notebooks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.11', '3.13']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python build_notebook.py
+      - run: python -m pytest -q tests
+      - name: Check generated notebooks are current
+        run: git diff --exit-code -- Lakebase_Connectivity_Check.ipynb Lakebase_Connectivity_Check.py Read_Write_Probe.py
