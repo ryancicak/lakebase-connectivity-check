@@ -2,6 +2,16 @@
 
 A self-contained Databricks notebook that creates or selects a Lakebase project and verifies read/write connectivity from a separate serverless Job.
 
+## Run without installing packages
+
+If your workspace blocks public package repositories, download and import [lakebase_connectivity_check_no_installs.py](lakebase_connectivity_check_no_installs.py) instead. It uses the runtime’s bundled Databricks SDK and the Python standard library, with no package installation or PyPI access required.
+
+1. Select an existing Lakebase Autoscaling project. The run identity needs project access, a PostgreSQL role on the branch, and permission to create temporary tables in `databricks_postgres`.
+2. To diagnose a serverless **Job**, add the imported notebook as a serverless notebook task and pass `project_id` as a task parameter. For an interactive test, attach Serverless compute, run once to create the widgets, set `project_id`, and select **Run all**. `branch_id` and `endpoint_id` default to `production` and `primary`.
+3. Check `status` and `failed_stage` in the notebook output. A Databricks task can show **Succeeded** while the diagnostic reports `FAIL`.
+
+The check reports DNS, TCP 5432, TLS, OAuth login, and a temporary-table write/readback. It leaves no test table or row behind and does not verify persistence across sessions. Share the diagnostic JSON only with your support contacts; it includes the run identity and network details.
+
 ## Run the notebook
 
 1. Download [Lakebase_Connectivity_Check.ipynb](Lakebase_Connectivity_Check.ipynb) using GitHub's **Download raw file** button.
